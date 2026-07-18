@@ -1,0 +1,5 @@
+# Required
+pillow>=10.0
+
+# Optional: enables drag-and-drop onto the input area (the app works without it)
+tkinterdnd2>=0.4

@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "image-optimizer"
+version = "1.0.0"
+description = "A cross-platform desktop app to fix image extensions, resize, and compress images in batches."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "Rami Melhem" }]
+keywords = ["image", "resize", "compress", "optimize", "tkinter", "batch", "jpeg", "png", "webp"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: X11 Applications",
+    "Environment :: Win32 (MS Windows)",
+    "Environment :: MacOS X",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics :: Graphics Conversion",
+]
+dependencies = [
+    "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dnd = ["tkinterdnd2>=0.4"]     # drag-and-drop support
+dev = ["pytest>=7", "pyinstaller>=6"]
+
+[project.urls]
+Homepage = "https://github.com/ramimelhem/image-optimizer"
+Issues = "https://github.com/ramimelhem/image-optimizer/issues"
+
+[project.gui-scripts]
+image-optimizer = "app:main"
+
+[tool.setuptools]
+py-modules = ["app", "optimizer"]

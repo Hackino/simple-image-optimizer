@@ -1,0 +1,61 @@
+name: Build release binaries
+
+# Push a version tag (e.g. v1.0.0) to build binaries and attach them to a
+# GitHub Release. You can also run it manually from the Actions tab.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: "Image Optimizer.exe"
+            asset: "ImageOptimizer-windows.exe"
+          - os: macos-latest
+            artifact: "Image Optimizer.app"
+            asset: "ImageOptimizer-macos-app.zip"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller pillow tkinterdnd2
+
+      - name: Build
+        run: python build.py
+
+      - name: Zip macOS .app
+        if: runner.os == 'macOS'
+        run: |
+          cd dist
+          zip -r -y "${{ matrix.asset }}" "Image Optimizer.app"
+
+      - name: Rename Windows .exe
+        if: runner.os == 'Windows'
+        shell: bash
+        run: mv "dist/Image Optimizer.exe" "dist/${{ matrix.asset }}"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/${{ matrix.asset }}
